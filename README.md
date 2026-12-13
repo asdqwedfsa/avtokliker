@@ -13,6 +13,7 @@
 https://asdqwedfsa.github.io/avtokliker/
 
 Автономная версия находится на главной странице. React-версия приложения будет доступна на `/react.html`.
+В React-версии используются отдельные маршруты под `/react.html/`: `/garage`, `/tuning`, `/statistics`, `/achievements` и страницы автомобиля. При обновлении маршрута GitHub Pages отдаёт SPA fallback, поэтому адреса работают напрямую.
 
 ## Возможности
 

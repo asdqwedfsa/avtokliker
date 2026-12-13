@@ -1,10 +1,20 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Provider } from 'react-redux'
-import { HashRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import { store } from './store'
 import App from './App'
 import './styles.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><Provider store={store}><HashRouter><App /></HashRouter></Provider></React.StrictMode>)
+const routerBasename = `${import.meta.env.BASE_URL}react.html`
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <Provider store={store}>
+      <BrowserRouter basename={routerBasename}>
+        <App />
+      </BrowserRouter>
+    </Provider>
+  </React.StrictMode>,
+)
 

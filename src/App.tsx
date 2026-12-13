@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { addCar, buyUpgrade, click, deleteCar, importCars, toggleFavorite, updateCar, type AppDispatch, type RootState } from './store'
 import { categories } from './data'
@@ -19,7 +19,7 @@ function useGame() {
   return { game, dispatch }
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell() {
   const { game } = useGame()
   const fileRef = useRef<HTMLInputElement>(null)
   const dispatch = useDispatch<AppDispatch>()
@@ -55,7 +55,7 @@ function Shell({ children }: { children: ReactNode }) {
       <nav className="side-nav">{nav.map(item => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}><span className="nav-icon">{item.icon}</span>{item.label}{item.to === '/garage' && <b className="nav-count">{game.cars.length}</b>}</NavLink>)}</nav>
       <div className="sidebar-bottom"><div className="season-card"><span className="season-icon">🏆</span><b>Гонка за рекордом</b><p>Сделай ещё {Math.max(0, 100 - game.totalClicks % 100)} кликов до следующего уровня.</p><div className="progress"><i style={{ width: `${game.totalClicks % 100}%` }} /></div><small>Уровень {Math.max(1, Math.floor(game.totalClicks / 25) + 1)} <span>{game.totalClicks % 100} / 100 XP</span></small></div><div className="student-note">УЧЕБНЫЙ ПРОЕКТ<br/>1 веб 42</div></div>
     </aside>
-    <main className="main-content"><header className="topbar"><div className="breadcrumb">АВТОКЛИКЕР <span>/</span> <b>ТВОЙ ГАРАЖ</b></div><div className="top-actions"><button className="utility-btn" onClick={download} title="Скачать коллекцию в JSON">Экспорт</button><button className="utility-btn" onClick={() => fileRef.current?.click()} title="Загрузить коллекцию из JSON">Импорт</button><input ref={fileRef} hidden type="file" accept="application/json,.json" onChange={upload}/><div className="wallet"><span>◈</span><b>{fmt.format(game.credits)}</b><small>CR</small></div></div></header>{notice && <div role="status" className="notice">{notice}</div>}<div className="page-wrap">{children}<footer><span>АВТОКЛИКЕР</span><i>·</i> ДЕМО-ВЕРСИЯ 1.0 <span className="footer-right">Кучеренко Дмитрий · Ларионов Владислав</span></footer></div></main>
+    <main className="main-content"><header className="topbar"><div className="breadcrumb">АВТОКЛИКЕР <span>/</span> <b>ТВОЙ ГАРАЖ</b></div><div className="top-actions"><button className="utility-btn" onClick={download} title="Скачать коллекцию в JSON">Экспорт</button><button className="utility-btn" onClick={() => fileRef.current?.click()} title="Загрузить коллекцию из JSON">Импорт</button><input ref={fileRef} hidden type="file" accept="application/json,.json" onChange={upload}/><div className="wallet"><span>◈</span><b>{fmt.format(game.credits)}</b><small>CR</small></div></div></header>{notice && <div role="status" className="notice">{notice}</div>}<div className="page-wrap"><Outlet/><footer><span>АВТОКЛИКЕР</span><i>·</i> ДЕМО-ВЕРСИЯ 1.0 <span className="footer-right">Кучеренко Дмитрий · Ларионов Владислав</span></footer></div></main>
   </div>
 }
 
@@ -139,7 +139,32 @@ function Achievements() {
   return <section className="page-section"><div className="page-heading"><div><Eyebrow>ПРОГРЕСС ИГРОКА</Eyebrow><h1>Достижения</h1><p>Каждый клик приближает тебя к следующей награде.</p></div><div className="achievement-score">🏆　<b>{complete} / {items.length}</b><span>получено</span></div></div><div className="achievement-banner"><div><span>ТВОЙ УРОВЕНЬ</span><b>{Math.max(1,Math.floor(game.totalClicks/25)+1)}</b><p>Кликай, пополняй гараж и открывай новые этапы.</p></div><div className="level-progress"><div><span>Прогресс до уровня {Math.max(1,Math.floor(game.totalClicks/25)+2)}</span><b>{game.totalClicks%25} / 25 XP</b></div><div className="progress"><i style={{width:`${game.totalClicks%25/25*100}%`}}/></div></div></div><div className="achievement-grid">{items.map(item=><article className={`achievement-card ${item.done?'done':''}`} key={item.title}><div className="achievement-icon">{item.icon}</div><div className="achievement-copy"><h2>{item.title}</h2><p>{item.text}</p><div className="mini-progress"><i style={{width:`${item.progress/item.goal*100}%`}}/></div><small>{item.progress} / {item.goal}</small></div><span className="achievement-check">{item.done?'✓':'○'}</span></article>)}</div></section>
 }
 
+function NotFound() {
+  return (
+    <section className="page-section empty-state">
+      <span>404</span>
+      <h1>Страница не найдена</h1>
+      <p>Похоже, такого маршрута в гараже нет.</p>
+      <Link className="primary-btn link-button" to="/">Вернуться на главную</Link>
+    </section>
+  )
+}
+
 export default function App() {
-  return <Shell><Routes><Route path="/" element={<Dashboard/>}/><Route path="/garage" element={<Garage/>}/><Route path="/garage/new" element={<CarForm/>}/><Route path="/garage/:carId/edit" element={<CarForm/>}/><Route path="/garage/:carId" element={<CarDetail/>}/><Route path="/tuning" element={<Tuning/>}/><Route path="/statistics" element={<Statistics/>}/><Route path="/achievements" element={<Achievements/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></Shell>
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/garage" element={<Garage />} />
+        <Route path="/garage/new" element={<CarForm />} />
+        <Route path="/garage/:carId/edit" element={<CarForm />} />
+        <Route path="/garage/:carId" element={<CarDetail />} />
+        <Route path="/tuning" element={<Tuning />} />
+        <Route path="/statistics" element={<Statistics />} />
+        <Route path="/achievements" element={<Achievements />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
 }
 
