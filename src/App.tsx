@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { addCar, buyUpgrade, click, deleteCar, importCars, toggleFavorite, updateCar, type AppDispatch, type RootState } from './store'
 import { categories } from './data'

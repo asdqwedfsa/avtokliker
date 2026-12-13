@@ -6,7 +6,8 @@ import { store } from './store'
 import App from './App'
 import './styles.css'
 
-const routerBasename = `${import.meta.env.BASE_URL}react.html`
+const projectBase = window.location.pathname.startsWith('/avtokliker/') ? '/avtokliker' : ''
+const routerBasename = `${projectBase}/react.html`
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
